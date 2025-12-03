@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Araling Panlipunan Quiz</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #333; }
+    .quiz-container { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .question { margin-bottom: 20px; padding: 10px; border-radius: 5px; }
+    .options label { display: block; margin: 5px 0; cursor: pointer; }
+    button { padding: 10px 20px; margin: 10px 5px; border: none; border-radius: 5px; cursor: pointer; }
+    #prevBtn { background-color: #6c757d; color: #fff; }
+    #nextBtn { background-color: #007bff; color: #fff; }
+    #submitBtn { background-color: #28a745; color: #fff; }
+    #result { font-size: 18px; margin-top: 20px; text-align: center; }
+    .correct { background-color: #c8e6c9; }
+    .wrong { background-color: #ffcdd2; }
+</style>
+</head>
+<body>
+
+<h1>Araling Panlipunan Quiz</h1>
+<div class="quiz-container" id="quizContainer"></div>
+
+<div style="text-align:center;">
+    <button id="prevBtn" onclick="changePage(-1)">Previous</button>
+    <button id="nextBtn" onclick="changePage(1)">Next</button>
+    <button id="submitBtn" onclick="checkAnswers()">Isumite</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+const questions = [
+{q:"1. Ano ang tawag isang damdamin ng pagmamahal at katapatan sa sariling bansa o bayan?", options:{A:"Imperyalismo", B:"Nasyonalismo", C:"Kolonyalismo", D:"Pananakop"}, answer:"B"},
+{q:"2. Ito ay kakayahan ng isang bansa na pamahalaan ang sarili nang walang kontrol ng ibang bansa. Ano ito?", options:{A:"Imperyalismo", B:"Nasyonalismo", C:"Kasarinlan", D:"Pagkabansa"}, answer:"C"},
+{q:"3. Ano ang pinakabuod na kahulugan ng pagkabansa?", options:{A:"Pagkakaroon ng maraming dayuhang impluwensya", B:"Pagsasarili ng mga mamamayan sa kani-kanilang interes", C:"Pagbabago ng kultura upang maging katulad ng ibang bansa", D:"Pagkakakilanlan ng isang pangkat ng tao na nagkakaisa sa wika, kultura, at kasaysayan"}, answer:"D"},
+{q:"4. Alin sa mga sumusunod ang nagpapakita ng kasarinlan?", options:{A:"Pagpapaubaya ng paggawa ng batas sa dayuhang pamahalaan", B:"Pagdedesisyon ng bansa sa sariling patakaran at pamamahala", C:"Pagpapadala ng mga lider sa ibang bansa para payuhan sila", D:"Pagpapalaganap ng kulturang dayuhan"}, answer:"B"},
+{q:"5. Bakit mahalaga ang kasarinlan para sa isang bansa?", options:{A:"Upang maging ganap na umaasa sa tulong panlabas", B:"Upang maging mas madaling sakupin ng ibang bansa", C:"Upang makontrol ang kultura ng mga mamamayan", D:"Upang magkaroon ng kakayahang pumili ng sariling landas ng pag-unlad"}, answer:"D"},
+{q:"6. Alin sa sumusunod ang HINDI mga mahahalagang pangyayari sa mundo na maituturing na naging dailan ng pagkamulat ng mga Pilipino sa konsepto ng nasyonalismo:", options:{A:"Ang pagsibol ng middle class", B:"Ang pagbubukas ng Pilipinas sa pandaigdigang kalakalan", C:"Ang pagpasok ng teknolohiya at liberal na ideya mula sa Europa", D:"Ang pagkakaroon ng sekularisasyon sa simbahang katoliko"}, answer:"A"},
+{q:"7. Bilang mamamayan ng ating bansa, alin sa mga sumusunod ang nagpapakita ng nasyonalismo?", options:{A:"Pagpapabaya sa pambansang wika", B:"Pagbibigay-prayoridad sa dayuhang produkto", C:"Pagtangkilik sa kulturang Pilipino", D:"Pagtanggi sa mga batas ng bansa"}, answer:"C"},
+{q:"8. Sa pagsapit ng Setyembre 2, 1945, ang nagpahayag sa taumbayan ang kasarinlan ng Vietnam.", options:{A:"Aung San", B:"Emilio Aguinaldo", C:"Ho Chi Minh", D:"U Nu"}, answer:"C"},
+{q:"9. Noong Agosto 1896, ang namuno sa lihim na samahan ng Katipunan (KKK) sa pag-aalsa laban sa mga Espanyol.", options:{A:"Andres Bonifacio", B:"Jose Burgos", C:"Jose P. Rizal", D:"Mariano Gomez"}, answer:"A"},
+{q:"10. Kinilalang 'Ama ng Kasarinlan ng Burma'", options:{A:"Aung San", B:"Emilio Aguinaldo", C:"Than Thun", D:"U Nu"}, answer:"A"},
+{q:"11. Noong taong 1941, siya ang namuno sa kilusan para sa kasarinlan ng Vietnam.", options:{A:"Achmed Sukarno", B:"Aung San", C:"Ho Chi Minh", D:"Than Thun"}, answer:"C"},
+{q:"12. [Optional placeholder]", options:{A:"A", B:"B", C:"C", D:"D"}, answer:"C"},
+{q:"13. Ang pagbaril kay Rizal ay naging dahilan sa mga Pilipino:", options:{A:"Pagluluksa ng pamilya", B:"Pagbunsod pa sa rebolusyong pilipino", C:"Paggarote sa tatlong paring martir na sila Gomburza", D:"Pagproklama ng kalayaan ni pangulong Emilio Aguinaldo"}, answer:"B"},
+{q:"14. Alin ang HINDI kabilang sa pangkat.", options:{A:"Achmed Sukarno", B:"Aung San", C:"Muhammad Hatta", D:"Sultan Sjahrir"}, answer:"B"},
+{q:"15. Alin ang naging pangunahing epekto ng pagkakamit ng kasarinlan sa Indonesia?", options:{A:"Pagsiklab ng digmaang sibil", B:"Pagkakaroon ng matatag na demokrasya", C:"Pagbubuo ng mga rehiyon na nagsasarili", D:"Pagkakaisa sa kabila ng pagkakaiba-iba ng mga etniko"}, answer:"D"},
+{q:"16. Sino sa mga sumusunod na presidente ang nagsagawa ng huling misyon para sa kasarinlan na naglayong makamit ang maayos na batas para sa Pilipinas?", options:{A:"Elpidio Quirino", B:"Manuel Roxas", C:"Manuel Quezon", D:"Sergio Osmeña"}, answer:"C"},
+{q:"17. Sa panahon ng Kolonisasyon ng British sa Myanmar, paano kinaharap ng mga Burmese ang pangyayaring ito?", options:{A:"Ipinahayag nila ang damdaming nasyonalismo sa pamumuno ni Saya San", B:"Isinagawa ang kilusang We Burmese Association upang patalsikin ang mga British", C:"Tinanggap ng walang pag-aalinlangan ang pananakop ng mga British sa Burma", D:"Itinatag nila ang Young Men’s Buddhist Association upang makuha ang suporta ng iba’t ibang pangkat etniko"}, answer:"D"},
+{q:"18. Paano naapektuhan ng pagkakamit ng kasarinlan ang politikal sa Vietnam?", options:{A:"Lumaganap ang komunismo sa buong bansa", B:"Nagsimula ang pag-iral ng demokrasya", C:"Nagkaroon ng kilusang separatista", D:"Nagkaroon ng alyasa sa pagitan ng hilaga at timog Vietnam"}, answer:"A"},
+{q:"19. Paano nagbago ang nasyonalismo sa Burma (Myanmar) matapos ang Ikalawang Digmaang Pandaigdig?", options:{A:"Nagkaroon ng mas matinding kulusan para sa demokrasya", B:"Lumakas ang kilusang komunista", C:"Nakipag-alyansa ang mga Burmese sa mga Hapon", D:"Lumaganap ang kilusang anti-kolonyal"}, answer:"D"},
+{q:"20. Dumaan sa mahabang pakikibaka ang mga Indonesian sa pagkamit ng kalayaan. Ano ang iyong mahihinuha?", options:{A:"Makakamit ang kalayaan kung ang lahat ng mamamayan ay magtutulungan sa kabila ng pagkaka-iba-iba o unity in diversity", B:"Ang damdaming nasyonalismo ay magsisimula lamang kung maraming buhay ay isasakripisyo", C:"Makakamit ang tunay na kalayaan kung ang mga bansa ay patuloy na magpapaalipin sa dayuhang mananakop", D:"Maging sunod-sunuran sa lahat ng utos ng mga imperyalista"}, answer:"A"},
+{q:"21. Sang-ayon ka ba sa naging madugong hakbang na isinagawa ng mga Vietnamese?", options:{A:"Opo, dahil ang patuloy na kawalan ng karapatan sa mga katutubong Vietnamese at pagkamkam ng mga yaman ay magreresulta sa mas pahirap na pamumuhay ng mga mamamayan nito", B:"Opo, dahil ito ay malawakang hakbang upang mapagkaisa ang Vietnam at Pranses", C:"Hindi, dahil ito ay naghatid sa mas magulong pamayanan ng Vietnam", D:"Hindi, dahil ang hakbang na ito ay nagresulta sa mas watak-watak na katutubong Vietnamese"}, answer:"A"},
+{q:"22. Kung ikaw ay isang lider noong panahon ng Kilusang Propaganda, paano mo gagamitin ang edukasyon at pagsusulat upang mas palakasin ang kilusan?", options:{A:"Magpalimbag ng pahayagan at liham upang maipahayag ang hinaing ng mga Pilipino", B:"Manahimik upang hindi maakit ang pansin ng Espanya", C:"Magpadala ng liham sa ibang bansa upang humingi ng tulong militar", D:"Magtatag ng mga pribadong paaralan para sa piling tao lamang"}, answer:"A"},
+{q:"23. Ito ay Nanggaling sa salitang Griyego na 'demos' at 'kratos'.", options:{A:"Demokrasya", B:"Komunismo", C:"Sosyalismo", D:"Totalitaryanismo"}, answer:"A"},
+{q:"24. Uri ng pampulitikang ideolohiya na kung saan ang mga mamamayan ay sunod-sunuran sa namumuno.", options:{A:"Awtoritaryanismo", B:"Komunismo", C:"Pasismo", D:"Sosyalismo"}, answer:"A"},
+{q:"25. Teorya na nagpapalagay na ang pamahalaan ay pinamumunuan ng ilang mayayaman.", options:{A:"Kroniyismo", B:"Diktadura", C:"Demokrasyang elit", D:"Neokoloniyalismo"}, answer:"C"},
+{q:"26. Negatibong epekto ng Padrino System sa pamamahala ng bansa.", options:{A:"Pinapabilis ang proseso ng pagkuha ng trabaho", B:"Sinisiguro lahat ng kaalyado ng politiko ay may posisyon", C:"Hinahayaan ang may sapat na educational attainment lang", D:"Nilalabag ang prinsipyo ng meritokrasya"}, answer:"D"},
+{q:"27. Sitwasyon kung saan ginagamit ang puwesto at kapangyarihan para sa personal na benepisyo.", options:{A:"Meritokrasya", B:"Demokrasya", C:"Sentralisasyon", D:"Korapsiyon"}, answer:"D"},
+{q:"28. Paano nakakaapekto ang madalas na panghihimasok ng China sa kabuhayan ng mangingisdang Pilipino?", options:{A:"Pinapabilis proseso ng pagkuha ng huli", B:"Nagkakaloob ng libreng gasolina at kagamitan", C:"Nagsisilbi bilang bantay", D:"Naaapektuhan ang kabuhayan ng mangingisda"}, answer:"D"},
+{q:"29. Paano inilarawan ang Neokolonyalismo?", options:{A:"Pamamahala gamit ang kasunduang kultural", B:"Tulong sa kalayaan sa pamamagitan ng utang", C:"Kontrol at impluwensiya nang walang tuwirang pananakop", D:"Pagkontrol sa MNCs lamang"}, answer:"C"},
+{q:"30. Kung ikaw ay lider noong 1950s, paano mo gagamitin ang Nasyonalismo laban sa Neokolonyalismo?", options:{A:"Hingi ng tulong pinansyal sa dating mananakop", B:"Ganap na pagpayag sa dayuhang produkto", C:"Isulong ang 'Filipino First' at pagtangkilik sa lokal", D:"Tanggalin ang pambansang wika"}, answer:"C"},
+{q:"31. Nagdulot ng pangmatagalang epekto sa pagpapatatag ng malayang Pilipinas:", options:{A:"Pagkasira ng kalsada at tulay", B:"Paglaganap ng sakit at kahirapan", C:"Pag-iral ng neokolonyalismo at pagdepende sa US", D:"Mabagal na pagtatatag ng pambansang wika"}, answer:"C"},
+{q:"32. Pinakamabigat na dahilan sa pagsisikap ng mga Moro na magkaroon ng pagsasarili:", options:{A:"Hangarin magtatag ng sariling bansa", B:"Hangarin maging mas maunlad", C:"Kawalan ng katarungan at pangamba sa relihiyon/lupain", D:"Karapatang makipagkalakalan"}, answer:"C"},
+{q:"33. Ano ang tawag sa regular na pagpupulong para sa isang talakayan?", options:{A:"Komperensya", B:"Kooperasyon", C:"Kooperatiba", D:"Kumpyansa"}, answer:"A"},
+{q:"34. Mahalaga kaganapan noong 1955 sa Asya at Aprika:", options:{A:"Geneva Conference", B:"Manila Pact", C:"Kumperensiya ng Bandung", D:"SEATO Summit"}, answer:"C"},
+{q:"35. Paano naitugma ng mga bansang kasali sa Kumperensya ng Bandung ang kanilang adhikain?", options:{A:"Diplomatikong pagsisikap", B:"Military na aksyon", C:"Kolonyal na pagsakop", D:"Paggamit ng sandata"}, answer:"A"},
+{q:"36. Paano nakatulong ang Kumperensya ng Bandung sa pagtutulungan ng mga bansa sa Timog-Silangang Asya?", options:{A:"Pagsasagawa ng komonwelt", B:"Pagtuklas ng natural na yaman", C:"Pagtutulungan sa teknolohiya", D:"Non-alignment sa malalaking kapangyarihan"}, answer:"D"},
+{q:"37. Pangunahing bunga para sa mga kasapi ng Komperensyang Bandung:", options:{A:"Pagtataguyod ng pambansang identidad", B:"Matatag na patakarang pang-ekonomiya", C:"Pagtangkilik sa sariling kultura", D:"Programa sa kalikasan at agrikultura"}, answer:"A"},
+{q:"38. Papel ng eksperto at organisasyong pangkapaligiran:", options:{A:"Pagbuo ng imperyo", B:"Paggigiit ng militarism", C:"Pangangalaga sa relihiyon", D:"Pangangalaga sa kalikasan"}, answer:"D"},
+{q:"39. Paano makakatulong ang mamamayan sa layunin ng Kumperensya ng Bandung?", options:{A:"Paggigiit sa makapangyarihang bansa", B:"Pagsasakripisyo ng pambansang interes", C:"Gamitin ang armas sa diplomatikong laban", D:"Sustainable practices sa araw-araw"}, answer:"D"},
+{q:"40. Aling bansa sa Timog-Silangang Asya naganap ang Kumperensiya ng Bandung noong 1955?", options:{A:"Pilipinas", B:"Malaysia", C:"Vietnam", D:"Indonesia"}, answer:"D"},
+{q:"41. Emperador ng Japan na lumagda sa pagsuko noong WWII:", options:{A:"Emperor Hirohito", B:"Emperor Gilchi Tanaka", C:"Emperor Jimmu Tenno", D:"Emperor Tsuyoshi Inukai"}, answer:"A"},
+{q:"42. Matapos WWII, pinasimulan ng Great Britain ang ________ ng kanilang mga teritoryo.", options:{A:"Assimilation", B:"Decolonization", C:"Neo-colonialism", D:"Possession"}, answer:"B"},
+{q:"43. Matapos WWII, ipinagkaloob ang kasarinlan ng Pilipinas noong Hulyo 4, 1946.", options:{A:"Unang republika", B:"Ikalawang republika", C:"Ikatlong republika", D:"Ikaapat na republika"}, answer:"C"},
+{q:"44. Sa ilalim ni Lee Kuan Yew, nagtagumpay ang ______ sa pandaigdigang ekonomiya.", options:{A:"Cambodia", B:"Pilipinas", C:"Malaysia", D:"Singapore"}, answer:"D"},
+{q:"45. Ano ang ipinahihiwatig ng 'New Order' ni Suharto?", options:{A:"Katulad ng sinundan niyang pangulo", B:"Magtaguyod ng kaayusan at pagtatama sa pamumuno ni Sukarno", C:"Ibalik lahat ng tradisyonal na kaugalian", D:"Mga pulitiko lamang ang magpapatakbo"}, answer:"B"},
+{q:"46. Pangunahing layunin ng Timor-Leste pagkatapos ng kasarinlan:", options:{A:"Sharia law", B:"Pagpapalawak ng militar", C:"Demokratikong institusyon at sosyo-ekonomikong pagpapabuti", D:"Pagpapanatili ng monarkiya"}, answer:"C"},
+{q:"47. Hindi itinuturing na suliranin ng Timor-Leste matapos ang kasarinlan:", options:{A:"Kahirapan", B:"Kawalan ng hanapbuhay", C:"Pagpapatupad ng diktadurya", D:"Patuloy na suliranin sa ekonomiya"}, answer:"C"},
+{q:"48. Implikasyon ng paggamit ng Sharia sa Brunei:", options:{A:"Lubos na sekular na pamamahala", B:"Konserbatibong interpretasyon ng Islam sa batas", C:"Sistema ganap na malaya sa relihiyon", D:"Pluralistic democracy"}, answer:"B"},
+{q:"49. Tamang pagkakasaayos ng mga kaganapan sa Indonesia:", options:{A:"4132", B:"4213", C:"4321", D:"4123"}, answer:"A"},
+{q:"50. Tamang pagkakasunod ng kaganapan sa Burma ayon sa kasarinlan:", options:{A:"1234", B:"1324", C:"1342", D:"1234"}, answer:"A"}
+];
+
+let currentPage = 0;
+const questionsPerPage = 10;
+
+function showPage(page){
+    const start = page * questionsPerPage;
+    const end = start + questionsPerPage;
+    const quizContainer = document.getElementById('quizContainer');
+    quizContainer.innerHTML = '';
+    questions.slice(start,end).forEach((q,i) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.id = `question${start+i}`;
+        let optionsHTML = '';
+        for (let key in q.options){
+            optionsHTML += `<label><input type="radio" name="q${start+i}" value="${key}"> ${key}. ${q.options[key]}</label>`;
+        }
+        div.innerHTML = `<p>${q.q}</p><div class="options">${optionsHTML}</div>`;
+        quizContainer.appendChild(div);
+    });
+    document.getElementById('prevBtn').style.display = page===0 ? 'none' : 'inline-block';
+    document.getElementById('nextBtn').style.display = end>=questions.length ? 'none' : 'inline-block';
+}
+
+function changePage(n){
+    currentPage += n;
+    showPage(currentPage);
+}
+
+function checkAnswers(){
+    let score = 0;
+    questions.forEach((q,i) => {
+        const radios = document.getElementsByName(`q${i}`);
+        let selected = '';
+        radios.forEach(r => { if(r.checked) selected = r.value; });
+        const qDiv = document.getElementById(`question${i}`);
+        if(selected===q.answer){
+            score++;
+            qDiv.classList.add('correct');
+            qDiv.classList.remove('wrong');
+        } else {
+            qDiv.classList.add('wrong');
+            qDiv.classList.remove('correct');
+        }
+    });
+    document.getElementById('result').innerHTML = `Tama mong sagot: ${score} sa ${questions.length}`;
+}
+
+showPage(currentPage);
+</script>
+
+</body>
+</html>
